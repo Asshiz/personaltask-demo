@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yamiya — Menu</title>
+
+  <!-- FONTE -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    /* -------------------------
+       Variáveis de tema
+       ------------------------- */
+    :root{
+      --bg-dark: #03050a;
+      --neon-cyan: #00ffea;
+      --neon-mag: #ff2fff;
+      --muted: #9fb0bb;
+      --glass: rgba(255,255,255,0.03);
+      --accent-grad: linear-gradient(90deg, rgba(0,255,234,0.95), rgba(111,80,255,0.95));
+    }
+
+    /* -------------------------
+       Reset e base
+       ------------------------- */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      background:var(--bg-dark);
+      color:#e8fbff;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      overflow:hidden;
+    }
+
+    /* -------------------------
+       Background GIF + layers
+       ------------------------- */
+    .bg {
+      position:fixed; inset:0; z-index:0;
+      background: black center/cover no-repeat;
+      display:flex; align-items:center; justify-content:center;
+    }
+    /* GIF - substitua a URL por um arquivo local em /fotos/fundo.gif se quiser */
+    .bg::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image: url('https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif'); /* cyber GIF - troque se quiser */
+      background-size: cover;
+      filter: contrast(1.05) saturate(1.15) brightness(0.45);
+      transform: scale(1.02);
+      z-index:0;
+    }
+
+    /* partículas sutil */
+    .particle-layer{position:absolute;inset:0;pointer-events:none;z-index:1}
+    .scanline{
+      position:absolute; inset:0; background: linear-gradient(0deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.00) 20%);
+      mix-blend-mode: overlay; z-index:2; animation: scan 6s linear infinite;
+    }
+    @keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+
+    /* subtle vignette and grain */
+    .vignette{position:absolute;inset:0;z-index:3; background:radial-gradient(ellipse at center, rgba(0,0,0,0) 30%, rgba(0,0,0,0.5) 100%);pointer-events:none}
+    .grain{position:absolute;inset:0;z-index:4; background-image: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P8z/C/HgAGgwJ/lJz7MwAAAABJRU5ErkJggg=='); opacity:0.06; mix-blend-mode:overlay;pointer-events:none}
+
+    /* -------------------------
+       Layout do menu
+       ------------------------- */
+    .wrap{
+      position:relative; z-index:10;
+      width:100%; height:100%;
+      display:flex; align-items:center; justify-content:center;
+      padding:40px;
+    }
+
+    .hud{
+      width:1180px; max-width:94%;
+      height:720px; max-height:88%;
+      border-radius:18px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 30px 80px rgba(0,0,0,0.6), 0 2px 12px rgba(0,0,0,0.6);
+      display:grid; grid-template-columns: 1fr 420px;
+      overflow:hidden;
+      backdrop-filter: blur(6px) saturate(1.05);
+      position:relative;
+    }
+
+    /* left — painel grande com título e botão central */
+    .leftPanel{
+      padding:48px; position:relative; overflow:hidden;
+      display:flex; flex-direction:column; gap:18px; justify-content:center;
+    }
+
+    /* glitchy title */
+    .titleWrap{ position:relative; display:inline-block; margin-bottom:10px; }
+    .title{
+      font-size:64px; line-height:0.9; letter-spacing:2px;
+      color:transparent; -webkit-text-stroke:1px rgba(0,255,234,0.18);
+      background: linear-gradient(90deg, rgba(0,255,234,0.98), rgba(180,80,255,0.98));
+      -webkit-background-clip: text; background-clip: text;
+      text-shadow: 0 6px 18px rgba(0,0,0,0.6);
+    }
+    /* glitch layers */
+    .title::before, .title::after{
+      content:attr(data-text);
+      position:absolute; left:0; top:0; width:100%;
+      overflow:hidden;
+      clip-path: inset(0 0 0 0);
+    }
+    .title::before{ color:var(--neon-cyan); transform:translateX(-6px); opacity:0.9; mix-blend-mode: screen; filter: blur(0.6px) }
+    .title::after{ color:var(--neon-mag); transform:translateX(6px); opacity:0.9; mix-blend-mode: screen; filter: blur(0.6px) }
+    @keyframes glitchA{ 0%{transform:translateX(0)} 20%{transform:translateX(-6px)} 40%{transform:translateX(0)} 60%{transform:translateX(6px)} 80%{transform:translateX(0)} 100%{transform:translateX(0)}}
+    .title::before{ animation: glitchA 3.5s infinite linear }
+    .title::after{ animation: glitchA 4.3s infinite linear reverse }
+
+    .subtitle{ font-family:'Share Tech Mono', monospace; color:var(--muted); font-size:14px; margin-top:6px; }
+
+    /* central big START button — estilo game */
+    .startWrap{ margin-top:24px; display:flex; align-items:center; gap:18px; }
+    .startBtn{
+      --h:84px; height:var(--h); padding:18px 48px; border-radius:14px;
+      font-size:22px; font-weight:800; letter-spacing:2px;
+      border: none; cursor:pointer;
+      color:#021016; background: var(--accent-grad);
+      box-shadow: 0 10px 30px rgba(111,80,255,0.18), 0 4px 10px rgba(0,255,234,0.12);
+      transition: transform .18s cubic-bezier(.2,.9,.2,1), box-shadow .18s;
+      position:relative; overflow:visible;
+    }
+    .startBtn:hover{ transform: translateY(-6px) scale(1.02); box-shadow: 0 20px 60px rgba(111,80,255,0.24) }
+    .startBtn:active{ transform: translateY(-2px) }
+
+    /* small status / tag next to start */
+    .tag{
+      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border-radius:10px; padding:10px 12px; font-family:'Share Tech Mono';
+      color:var(--muted); font-size:13px; border:1px solid rgba(255,255,255,0.03);
+    }
+
+    /* rightPanel — HUD com botões estilo canto (vertical) */
+    .rightPanel{
+      padding:22px; border-left:1px solid rgba(255,255,255,0.02); display:flex; flex-direction:column; gap:16px;
+    }
+
+    .profile{
+      display:flex; gap:12px; align-items:center;
+    }
+    .avatar{
+      width:72px; height:72px; border-radius:14px; background:linear-gradient(135deg,#001823,#002b2f); display:flex; align-items:center; justify-content:center; font-size:24px; font-weight:900; color:var(--neon-cyan);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+    .meta small{ display:block; color:var(--muted); font-family:'Share Tech Mono'; font-size:13px }
+
+    .cornerMenu{
+      margin-top:26px; display:flex; flex-direction:column; gap:12px; align-items:flex-end;
+    }
+
+    .cornerButton{
+      min-width:160px; padding:12px 18px; border-radius:12px; text-align:center; font-weight:700;
+      color:var(--neon-cyan); background:transparent; border:1px solid rgba(0,255,234,0.12);
+      cursor:pointer; transition:all .18s;
+      box-shadow:0 8px 20px rgba(0,0,0,0.5);
+      display:flex; justify-content:space-between; gap:8px; align-items:center;
+    }
+    .cornerButton:hover{ transform:translateX(-8px); background: rgba(255,255,255,0.02) }
+    .cornerButton .pill{ background: linear-gradient(90deg,#00665f,#4a00a6); color:#fff; padding:6px 10px; border-radius:8px; font-size:12px }
+
+    /* top-right mini controls row */
+    .topRightControls{ position:absolute; right:18px; top:18px; display:flex; gap:10px; z-index:20 }
+    .iconBtn{ width:44px; height:44px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); background: rgba(0,0,0,0.35); display:flex; align-items:center; justify-content:center; cursor:pointer; color:var(--neon-cyan) }
+
+    /* footer credits */
+    .foot{ position:absolute; left:24px; bottom:18px; color:var(--muted); font-family:'Share Tech Mono'; font-size:13px; z-index:20 }
+
+    /* tiny responsive */
+    @media (max-width:980px){
+      .hud{ grid-template-columns: 1fr; height:auto; max-height:92%; padding-bottom:40px }
+      .rightPanel{ order:-1 }
+      .title{ font-size:40px }
+      .startBtn{ --h:64px; font-size:18px }
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- BACKGROUND AND SPECIAL LAYERS -->
+  <div class="bg" aria-hidden></div>
+  <div class="particle-layer" aria-hidden>
+    <div class="scanline"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- HUD -->
+  <div class="wrap">
+    <div class="hud" role="application" aria-label="Menu principal Yamiya">
+      <!-- LEFT -->
+      <div class="leftPanel">
+        <div>
+          <div class="titleWrap" aria-hidden>
+            <div class="title" data-text="YAMIYA">YAMIYA</div>
+          </div>
+          <div class="subtitle">Sistema de missões • Modo Hacker / Cyberpunk</div>
+        </div>
+
+        <div>
+          <p style="color:var(--muted); max-width:70%; font-family:'Share Tech Mono';">
+            Bem-vindo, Operador. Conecte-se à base para iniciar suas missões — ou faça login para acessar seu progresso salvo.
+          </p>
+        </div>
+
+        <div class="startWrap">
+          <button class="startBtn" id="btnStart" title="Iniciar: leva para a página de senha">
+            INICIAR
+          </button>
+
+          <div class="tag">
+            Build: <strong style="color:var(--neon-cyan)">v0.9</strong> • Perfil: <strong style="color:var(--neon-mag)">Charlie</strong>
+          </div>
+        </div>
+
+        <!-- extras visuais — barras/lines -->
+        <div style="height:14px"></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div style="height:8px;flex:1;background:linear-gradient(90deg, rgba(0,255,234,0.14), rgba(111,80,255,0.14));border-radius:8px"></div>
+          <div style="width:120px;text-align:right;color:var(--muted);font-family:'Share Tech Mono';font-size:12px">Conexão: <strong style="color:#9effff">OK</strong></div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT -->
+      <aside class="rightPanel" aria-hidden>
+        <div class="profile">
+          <div class="avatar">C</div>
+          <div class="meta">
+            <div style="font-weight:800">Charlie</div>
+            <small>Operador • Nível 01</small>
+            <small>Saldo: 0 moedas</small>
+          </div>
+        </div>
+
+        <div class="cornerMenu" role="navigation" aria-label="Menu Rápido">
+          <button class="cornerButton" id="btnQuickPlay">
+            Quick Play <span class="pill">Offline</span>
+          </button>
+          <button class="cornerButton" id="btnChallenges">
+            Challenges <span class="pill">PvE</span>
+          </button>
+          <button class="cornerButton" id="btnStore">
+            Store <span class="pill">Loja</span>
+          </button>
+        </div>
+
+        <div style="flex:1"></div>
+
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="cornerButton" id="btnSettings">Configurações <span class="pill">... </span></button>
+          <button class="cornerButton" id="btnCredits">Créditos <span class="pill">Charlie</span></button>
+        </div>
+
+      </aside>
+
+      <!-- Top right tiny controls -->
+      <div class="topRightControls" aria-hidden>
+        <div class="iconBtn" id="btnMute" title="Música">🔊</div>
+        <div class="iconBtn" id="btnProfile" title="Perfil">⚙️</div>
+        <div class="iconBtn" id="btnExit" title="Sair">⤫</div>
+      </div>
+
+      <div class="foot">© Charlie — Yamiya System</div>
+    </div>
+  </div>
+
+  <!-- Overlays (modals) -->
+  <div id="overlayCredits" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:50">
+    <div style="width:720px;max-width:94%;background:linear-gradient(180deg,#071018,#081822);border:1px solid rgba(255,255,255,0.04);padding:22px;border-radius:12px;color:var(--muted);font-family:'Share Tech Mono'">
+      <h2 style="margin:0;color:var(--neon-cyan)">Créditos</h2>
+      <p style="margin-top:8px;color:#cfeef2">Produção e programação: <strong>Charlie</strong></p>
+      <p style="margin-top:6px">Design: Yamiya UI • Som: playlist local • Ferramentas: HTML/CSS/JS</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px">
+        <button onclick="toggleCredits()" style="padding:8px 14px;border-radius:8px;border:none;background:var(--neon-cyan);color:#021016;font-weight:700">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlaySettings" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:50">
+    <div style="width:560px;max-width:94%;background:linear-gradient(180deg,#071018,#081822);border:1px solid rgba(255,255,255,0.04);padding:18px;border-radius:10px;color:var(--muted);font-family:'Share Tech Mono'">
+      <h3 style="color:var(--neon-mag);margin:0">Configurações</h3>
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+        <label style="min-width:80px">Volume</label>
+        <input id="vol" type="range" min="0" max="100" value="65" />
+      </div>
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+        <label style="min-width:80px">Tema</label>
+        <select id="themeSel">
+          <option>Cyber Neon</option>
+          <option>Verde Matrix</option>
+          <option>Dark Minimal</option>
+        </select>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px">
+        <button onclick="saveSettings()" style="padding:8px 14px;border-radius:8px;border:none;background:var(--neon-cyan);color:#021016;font-weight:700">Salvar</button>
+        <button onclick="toggleSettings()" style="padding:8px 14px;border-radius:8px;border:none;background:transparent;color:var(--muted);margin-left:8px">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SONS (opcional) - se não quiser, comente as tags -->
+  <audio id="sfxHover" src="https://freesound.org/data/previews/522/522908_11770336-lq.mp3" preload="auto"></audio>
+  <audio id="sfxClick" src="https://freesound.org/data/previews/82/82665_1022650-lq.mp3" preload="auto"></audio>
+
+  <script>
+    /* ---- Interatividade ---- */
+    const btnStart = document.getElementById('btnStart');
+    const btnCredits = document.getElementById('btnCredits');
+    const btnSettings = document.getElementById('btnSettings');
+    const overlayCredits = document.getElementById('overlayCredits');
+    const overlaySettings = document.getElementById('overlaySettings');
+    const sfxClick = document.getElementById('sfxClick');
+    const sfxHover = document.getElementById('sfxHover');
+
+    // hover sounds (optional, small guard to avoid mobile autoplay issues)
+    document.querySelectorAll('.cornerButton, .startBtn, .iconBtn, .cornerButton').forEach(el=>{
+      el.addEventListener('mouseenter', ()=>{ try{ sfxHover.currentTime=0; sfxHover.volume=0.14; sfxHover.play().catch(()=>{}) }catch(e){} })
+    });
+
+    document.querySelectorAll('button').forEach(b=>{
+      b.addEventListener('click', ()=>{ try{ sfxClick.currentTime=0; sfxClick.volume=0.2; sfxClick.play().catch(()=>{}) }catch(e){} })
+    });
+
+    // start -> leva para senha.html
+    btnStart.addEventListener('click', ()=> {
+      // Animação curta antes de navegar
+      btnStart.style.transform = 'scale(0.98) translateY(-6px)';
+      setTimeout(()=>{ window.location.href = 'senha.html' }, 160);
+    });
+
+    // overlays
+    function toggleCredits(){ overlayCredits.style.display = overlayCredits.style.display === 'flex' ? 'none' : 'flex' }
+    function toggleSettings(){ overlaySettings.style.display = overlaySettings.style.display === 'flex' ? 'none' : 'flex' }
+    btnCredits.addEventListener('click', toggleCredits);
+    btnSettings.addEventListener('click', toggleSettings);
+
+    // extra buttons (demo behaviours)
+    document.getElementById('btnQuickPlay').addEventListener('click', ()=> { alert('Quick Play: modo offline. (Em desenvolvimento)') })
+    document.getElementById('btnChallenges').addEventListener('click', ()=> { alert('Challenges: futuramente PvE') })
+    document.getElementById('btnStore').addEventListener('click', ()=> { alert('Loja: resgates e recompensas.') })
+
+    // Tiny functions
+    function saveSettings(){
+      const v = document.getElementById('vol').value;
+      const t = document.getElementById('themeSel').value;
+      localStorage.setItem('yamiya_vol', v);
+      localStorage.setItem('yamiya_theme', t);
+      alert('Configurações salvas localmente.');
+      toggleSettings();
+    }
+
+    // small polish: pressione Enter para iniciar (keyboard friendly)
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Enter'){
+        btnStart.click();
+      }
+    });
+
+    // Accessibility: reduce motion respects
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      document.querySelectorAll('*').forEach(n=> n.style.animationDuration = '0.001s');
+    }
+
+  </script>
+</body>
+</html>

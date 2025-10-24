@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yamiya — Login</title>
+
+  <!-- Fontes -->
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-dark: #03050a;
+      --neon-cyan: #00ffea;
+      --neon-mag: #ff2fff;
+      --glass: rgba(255,255,255,0.03);
+      --muted: #9fb0bb;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;padding:0;font-family:'Orbitron',sans-serif;color:#e8fbff; background:var(--bg-dark);}
+    body{overflow:hidden;}
+
+    /* Fundo animado */
+    .bg{
+      position:fixed; inset:0; z-index:0;
+      background:black center/cover no-repeat;
+    }
+    .bg::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image:url('https://media.giphy.com/media/3oEjI6SIIHBdRxXI40/giphy.gif'); /* troque se quiser */
+      background-size:cover;
+      filter: contrast(1.05) saturate(1.15) brightness(0.45);
+      transform: scale(1.02);
+      z-index:0;
+    }
+
+    .scanline{position:absolute; inset:0; background:linear-gradient(0deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.00) 20%); mix-blend-mode:overlay; animation: scan 6s linear infinite; z-index:1}
+    @keyframes scan{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+
+    .grain{position:absolute; inset:0; z-index:2; background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIW2P8z/C/HgAGgwJ/lJz7MwAAAABJRU5ErkJggg=='); opacity:0.06; mix-blend-mode:overlay;}
+
+    /* Login box */
+    .login-box{
+      position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+      width:380px; max-width:90%; background:rgba(0,0,0,0.45);
+      border:1px solid rgba(0,255,234,0.15); border-radius:14px;
+      padding:28px; text-align:center; z-index:10; backdrop-filter:blur(6px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.6), 0 2px 12px rgba(0,255,234,0.12);
+    }
+
+    .login-box h2{
+      font-family:'Orbitron',sans-serif;
+      font-size:2.2em; margin:0 0 12px;
+      color:var(--neon-cyan);
+      text-shadow:0 0 6px #00ffee, 0 0 12px #00ffee;
+      position:relative;
+    }
+
+    .login-box input{
+      width:calc(100% - 24px); padding:10px 12px; margin:10px 0;
+      border-radius:10px; border:1px solid rgba(0,255,234,0.25);
+      background: rgba(0,0,0,0.35); color: #00ffee; font-family:'Share Tech Mono'; font-size:1em;
+      outline:none; transition:0.3s;
+    }
+    .login-box input:focus{
+      border:1px solid var(--neon-mag);
+      box-shadow:0 0 15px var(--neon-mag);
+    }
+
+    .login-box button{
+      width:100%; padding:12px; margin-top:14px;
+      border:none; border-radius:10px; background:linear-gradient(90deg,#00ffea,#6f50ff);
+      color:#021016; font-size:1.1em; font-weight:700; cursor:pointer;
+      transition: transform 0.18s, box-shadow 0.18s;
+      box-shadow:0 10px 25px rgba(0,255,234,0.3);
+    }
+    .login-box button:hover{ transform:translateY(-4px); box-shadow:0 18px 50px rgba(0,255,234,0.4);}
+    .login-box button:active{ transform:translateY(-2px); }
+
+    .msg-error{
+      color:#ff2a2a; font-family:'Share Tech Mono'; font-size:0.85em; margin-top:6px; min-height:18px;
+    }
+
+    .login-box .tip{
+      color:var(--muted); font-size:0.75em; font-family:'Share Tech Mono'; margin-top:6px;
+    }
+
+  </style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="scanline"></div>
+  <div class="grain"></div>
+
+  <div class="login-box">
+    <h2>YAMIYA LOGIN</h2>
+    <input type="text" id="username" placeholder="Nome de usuário">
+    <input type="password" id="password" placeholder="Senha">
+    <button id="btnLogin">ENTRAR</button>
+    <div class="msg-error" id="msgError"></div>
+    <div class="tip">Usuário: Charlie • Senha: 551289</div>
+  </div>
+
+  <script>
+    const btnLogin = document.getElementById('btnLogin');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const msgError = document.getElementById('msgError');
+
+    btnLogin.addEventListener('click', ()=>{
+      const userVal = username.value.trim();
+      const passVal = password.value.trim();
+
+      if(userVal !== 'Charlie'){
+        msgError.textContent = 'Usuário incorreto';
+        username.focus();
+        return;
+      }
+
+      if(passVal !== '551289'){
+        msgError.textContent = 'Senha incorreta';
+        password.focus();
+        return;
+      }
+
+      // animação antes de entrar
+      btnLogin.style.transform = 'scale(0.95)';
+      setTimeout(()=>{ window.location.href='index.html' }, 180);
+    });
+
+    // Press Enter to submit
+    [username,password].forEach(input=>{
+      input.addEventListener('keydown', e=>{
+        if(e.key==='Enter') btnLogin.click();
+      });
+    });
+  </script>
+</body>
+</html>

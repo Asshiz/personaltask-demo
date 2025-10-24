@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Charlie Missions — Starter</title>
+  <style>
+    :root{--bg:#0b0f14;--card:#0f1720;--accent:#00d1ff;--muted:#9aa6b2;--glass:rgba(255,255,255,0.03)}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;background:linear-gradient(180deg,#051016 0%, #07101a 100%);color:#e6eef6;min-height:100vh;padding:24px}
+    .container{max-width:980px;margin:0 auto}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{margin:0;font-size:20px;letter-spacing:0.6px}
+    .balance{background:var(--glass);padding:12px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);display:flex;gap:12px;align-items:center}
+    .big{font-size:20px;font-weight:700}
+    main{display:grid;grid-template-columns:1fr 360px;gap:18px;margin-top:18px}
+    .card{background:var(--card);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .missions-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+    .mission{display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);padding:10px;border-radius:8px}
+    .mission .left{display:flex;gap:10px;align-items:center}
+    .tag{padding:4px 8px;border-radius:6px;font-size:12px;background:rgba(255,255,255,0.03);color:var(--muted)}
+    .controls{display:flex;gap:8px;align-items:center}
+    button{background:var(--accent);border:none;color:#021018;padding:8px 10px;border-radius:8px;cursor:pointer}
+    small{color:var(--muted)}
+    form{display:flex;flex-direction:column;gap:8px}
+    input,select{padding:8px;border-radius:8px;border:none;background:#07131a;color:inherit}
+    .redeem-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .reward{display:flex;justify-content:space-between;align-items:center;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .pending{margin-top:10px;padding:8px;border-radius:8px;background:linear-gradient(180deg,#08121a,#04121a);font-size:13px}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    .muted{color:var(--muted)}
+    .small-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted);padding:6px 8px;border-radius:6px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Charlie Missions — Base (Beta)</h1>
+      <div class="balance card">
+        <div>
+          <div class="small muted">Saldo</div>
+          <div class="big" id="balance">0</div>
+        </div>
+        <div style="margin-left:8px"><small class="muted">Moedas</small></div>
+      </div>
+    </header>
+
+    <main>
+      <section>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <strong>Missões Ativas</strong>
+              <div class="muted" style="font-size:13px">Complete para ganhar moedas</div>
+            </div>
+            <button id="seedDemo">Seed demo</button>
+          </div>
+
+          <div class="missions-list" id="missions"></div>
+
+          <hr style="margin:12px 0;border:none;border-top:1px solid rgba(255,255,255,0.03)" />
+
+          <strong>Adicionar Missão</strong>
+          <form id="addForm">
+            <input id="title" placeholder="Título da missão (ex: Estudar redes 30m)" required />
+            <select id="type">
+              <option value="programacao">Programação</option>
+              <option value="estudo">Estudo</option>
+              <option value="vida">Vida</option>
+            </select>
+            <select id="difficulty">
+              <option value="1">Fácil — 20 moedas</option>
+              <option value="2">Média — 50 moedas</option>
+              <option value="3">Difícil — 120 moedas</option>
+            </select>
+            <div style="display:flex;gap:8px">
+              <button type="submit">Adicionar Missão</button>
+              <button type="button" id="clearAll" class="small-btn">Limpar tudo</button>
+            </div>
+          </form>
+        </div>
+
+        <div style="height:14px"></div>
+
+        <div class="card">
+          <strong>Missões Concluídas</strong>
+          <div id="completed" class="missions-list" style="margin-top:8px"></div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="card">
+          <strong>Resgatar</strong>
+          <div class="muted" style="font-size:13px">Troque moedas por presentes reais (processo manual)</div>
+
+          <div class="redeem-list" id="rewards">
+            <!-- rewards injected -->
+          </div>
+
+          <div class="pending" id="pending">Nenhuma solicitação</div>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="card">
+          <strong>Admin</strong>
+          <div class="muted" style="font-size:13px">Marca um resgate como entregue (código admin)</div>
+          <input id="adminCode" placeholder="Código admin para confirmar" />
+          <button id="processPending">Processar próximo</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Dica: o site roda local usando o navegador. Salva tudo no storage do navegador — funciona em PC fraco e celular.
+    </footer>
+  </div>
+
+<script>
+// Simple gamified missions app using localStorage
+const STORAGE_KEY = 'yamiya:v1'
+const ADMIN_CODE = 'YAMI-ADMIN-2025' // troque quando for publicar
+
+let state = { balance:0, missions:[], completed:[], pending:[] }
+
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)) }
+function load(){ const s = localStorage.getItem(STORAGE_KEY); if(s) state = JSON.parse(s); render() }
+
+function coinsForDifficulty(d){ return d==1?20:(d==2?50:120) }
+
+function render(){
+  document.getElementById('balance').textContent = state.balance
+  const ms = document.getElementById('missions'); ms.innerHTML = ''
+  state.missions.forEach((m, i)=>{
+    const el = document.createElement('div'); el.className='mission'
+    el.innerHTML = `<div class='left'><div style='width:8px;height:32px;border-radius:6px;background:${m.type=='programacao'?"#7df1ff":m.type=='estudo'?"#9aff7d":"#ff9aca"};margin-right:8px'></div>
+      <div><strong>${m.title}</strong><div><small class='muted'>${m.type} • ${m.difficulty==1? 'Fácil': m.difficulty==2? 'Média':'Difícil'} • ${coinsForDifficulty(m.difficulty)} moedas</small></div></div></div>
+      <div class='controls'><button onclick='complete(${i})'>Concluir</button><button class='small-btn' onclick='remove(${i})'>X</button></div>`
+    ms.appendChild(el)
+  })
+
+  const comp = document.getElementById('completed'); comp.innerHTML=''
+  state.completed.slice().reverse().forEach(c=>{
+    const el = document.createElement('div'); el.className='mission'
+    el.innerHTML = `<div class='left'><div style='width:8px;height:32px;border-radius:6px;background:rgba(255,255,255,0.06);margin-right:8px'></div><div><strong>${c.title}</strong><div><small class='muted'>Concluído — +${c.coins} moedas</small></div></div></div><div class='controls'><small class='muted'>${new Date(c.time).toLocaleString()}</small></div>`
+    comp.appendChild(el)
+  })
+
+  const rewardsDiv = document.getElementById('rewards'); rewardsDiv.innerHTML=''
+  const defaultRewards = [
+    {id:'r1',title:'R$10 (Transferência manual)',cost:100},
+    {id:'r2',title:'Dia livre (folga) — 1 dia',cost:500},
+    {id:'r3',title:'R$30 (Transferência manual)',cost:300}
+  ]
+  defaultRewards.forEach(r=>{
+    const el = document.createElement('div'); el.className='reward'
+    el.innerHTML = `<div><strong>${r.title}</strong><div class='muted'>${r.cost} moedas</div></div><div><button onclick='requestReward("${r.id}")'>Resgatar</button></div>`
+    rewardsDiv.appendChild(el)
+  })
+
+  const pending = document.getElementById('pending');
+  if(state.pending.length===0) pending.textContent='Nenhuma solicitação'
+  else pending.innerHTML = state.pending.map((p,idx)=>`<div style="margin-bottom:6px"><strong>${p.title}</strong><div class='muted'>${p.cost} moedas • ${new Date(p.time).toLocaleString()}</div></div>`).join('')
+}
+
+function addMission(title,type,difficulty){ state.missions.push({title,type,difficulty}); save(); render() }
+function remove(i){ state.missions.splice(i,1); save(); render() }
+function complete(i){ const m = state.missions.splice(i,1)[0]; const coins = coinsForDifficulty(m.difficulty); state.balance += coins; state.completed.push({title:m.title,coins,time:Date.now()}); save(); render(); }
+
+function requestReward(id){ const mapping = {r1:{title:'R$10 (manual)',cost:100}, r2:{title:'Dia livre',cost:500}, r3:{title:'R$30 (manual)',cost:300} }
+  const r = mapping[id]; if(!r) return alert('Recompensa inválida')
+  if(state.balance < r.cost) return alert('Saldo insuficiente')
+  if(!confirm(`Resgatar ${r.title} por ${r.cost} moedas? (Processo manual)`)) return
+  state.balance -= r.cost; state.pending.push({id:id,title:r.title,cost:r.cost,time:Date.now()}); save(); render();
+}
+
+// admin processing: requires code
+function processNext(){ const code = document.getElementById('adminCode').value.trim(); if(code!==ADMIN_CODE) return alert('Código admin incorreto')
+  if(state.pending.length===0) return alert('Nenhuma solicitação pendente')
+  const p = state.pending.shift(); save(); render(); alert('Marca como entregue: '+p.title + '\n(agora registre o pagamento / folga manualmente)')
+}
+
+// small helpers
+document.getElementById('addForm').addEventListener('submit', e=>{ e.preventDefault(); const t=document.getElementById('title').value.trim(); const ty=document.getElementById('type').value; const d=parseInt(document.getElementById('difficulty').value); if(!t) return; addMission(t,ty,d); document.getElementById('title').value=''; })
+document.getElementById('clearAll').addEventListener('click', ()=>{ if(confirm('Limpar todas as missões e histórico?')){ state={balance:0,missions:[],completed:[],pending:[]}; save(); render(); } })
+document.getElementById('processPending').addEventListener('click', processNext)
+document.getElementById('seedDemo').addEventListener('click', ()=>{
+  addMission('Estudar redes 30 min','estudo',1); addMission('Praticar nmap — 1 lab','programacao',2); addMission('Organizar mesa de trabalho','vida',1);
+})
+
+load()
+</script>
+</body>
+</html>
